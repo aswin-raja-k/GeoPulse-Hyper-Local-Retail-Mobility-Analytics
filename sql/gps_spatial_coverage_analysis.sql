@@ -86,3 +86,81 @@ GROUP BY
     FLOOR(Latitude * 100) / 100,
     FLOOR(Longitude * 100) / 100
 ORDER BY activity_date, gps_record_count DESC;
+
+USE geopulse;
+
+-- 7. GPS location density percentage and hotspot classification
+
+WITH grid_density AS (
+    SELECT
+        FLOOR(Latitude * 100) / 100 AS latitude_cell,
+        FLOOR(Longitude * 100) / 100 AS longitude_cell,
+        COUNT(*) AS gps_record_count,
+        COUNT(DISTINCT DeviceID) AS unique_devices
+    FROM gps_data
+    WHERE Latitude BETWEEN -90 AND 90
+      AND Longitude BETWEEN -180 AND 180
+    GROUP BY
+        FLOOR(Latitude * 100) / 100,
+        FLOOR(Longitude * 100) / 100
+),
+density_percentage AS (
+    SELECT
+        latitude_cell,
+        longitude_cell,
+        gps_record_count,
+        unique_devices,
+        ROUND(
+            gps_record_count * 100.0 /
+            SUM(gps_record_count) OVER (),
+            2
+        ) AS record_percentage
+    FROM grid_density
+)
+SELECT
+    latitude_cell,
+    longitude_cell,
+    gps_record_count,
+    unique_devices,
+    record_percentage,
+    CASE
+        WHEN record_percentage >= 10 THEN 'High Density'
+        WHEN record_percentage >= 3 THEN 'Medium Density'
+        ELSE 'Low Density'
+    END AS density_category
+FROM density_percentage
+ORDER BY record_percentage DESC;
+
+
+-- 8. Identify geographical hotspots with multiple devices
+
+SELECT
+    FLOOR(Latitude * 100) / 100 AS latitude_cell,
+    FLOOR(Longitude * 100) / 100 AS longitude_cell,
+    COUNT(*) AS total_gps_records,
+    COUNT(DISTINCT DeviceID) AS unique_devices
+FROM gps_data
+WHERE Latitude BETWEEN -90 AND 90
+  AND Longitude BETWEEN -180 AND 180
+GROUP BY
+    FLOOR(Latitude * 100) / 100,
+    FLOOR(Longitude * 100) / 100
+HAVING COUNT(DISTINCT DeviceID) >= 2
+ORDER BY total_gps_records DESC;
+
+
+-- 9. Calculate GPS record density by device and geographical cell
+
+SELECT
+    DeviceID,
+    FLOOR(Latitude * 100) / 100 AS latitude_cell,
+    FLOOR(Longitude * 100) / 100 AS longitude_cell,
+    COUNT(*) AS records_in_cell
+FROM gps_data
+WHERE Latitude BETWEEN -90 AND 90
+  AND Longitude BETWEEN -180 AND 180
+GROUP BY
+    DeviceID,
+    FLOOR(Latitude * 100) / 100,
+    FLOOR(Longitude * 100) / 100
+ORDER BY DeviceID, records_in_cell DESC;
