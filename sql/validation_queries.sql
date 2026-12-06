@@ -105,13 +105,17 @@ ORDER BY recording_date;
 
 -- 14. Find devices with no GPS activity on a particular date
 -- Replace the date with the required analysis date
+
 SELECT
-    DeviceID,
-    COUNT(*) AS records_on_selected_date
-FROM gps_data
-WHERE DATE(Timestamp) = '2026-11-23'
-GROUP BY DeviceID
-ORDER BY DeviceID;
+    d.DeviceID
+FROM (
+    SELECT DISTINCT DeviceID
+    FROM gps_data
+) AS d
+LEFT JOIN gps_data AS g
+    ON d.DeviceID = g.DeviceID
+    AND DATE(g.`Timestamp`) = '2026-11-23'
+WHERE g.GPSRecordID IS NULL;
 
 
 -- 15. Calculate the average GPS coordinates for each device

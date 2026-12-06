@@ -1,207 +1,196 @@
-# GeoPulse – MySQL Database Setup, Validation and GPS Mobility Analysis
+# GeoPulse – Database Setup and SQL Analysis Report
 
-## 1. Project Objective
+## 1. Project Overview
 
-To design and develop the GeoPulse MySQL database for storing, managing, validating, and analysing simulated GPS mobility data.
+**Project Name:** GeoPulse – Hyper-Local Retail Mobility Analytics
 
-The database development focuses on GPS table design, SQL-based data validation, device activity analysis, geographical distance calculations, and temporal mobility analysis.
+**Database:** MySQL
 
-## 2. Database Details
+**Database Name:** `geopulse`
 
-- **Database Name:** `geopulse`
-- **DBMS:** MySQL Community Server
-- **IDE:** MySQL Workbench
-- **Main Table:** `gps_data`
-- **Project Domain:** GPS Mobility Data Analysis
-- **Programming Language:** SQL
+**Primary Table:** `gps_data`
 
-## 3. Database Creation
+**Tools Used:** MySQL Workbench, MySQL
 
-Created the MySQL database named `geopulse` using the database creation SQL script.
+GeoPulse is a data analytics project that uses GPS mobility data to examine device movement patterns, geographical activity, and potential retail hotspots.
+
+## 2. Database Creation
+
+Created the GeoPulse database using MySQL Workbench.
 
 ```sql
 CREATE DATABASE IF NOT EXISTS geopulse;
-
 USE geopulse;
 ```
 
-The database provides a structured environment for storing and analysing simulated GPS mobility records.
+Verified database creation using `SHOW DATABASES` and `SELECT DATABASE()`.
 
-## 4. GPS Table Structure
+## 3. Table Creation
 
-Designed the `gps_data` table with the following columns:
+Created the `gps_data` table to store GPS mobility records.
 
 | Column | Data Type | Description |
 |---|---|---|
-| GPSRecordID | BIGINT AUTO_INCREMENT | Unique record identifier and primary key |
-| DeviceID | VARCHAR(100) | Identifier of the GPS device |
-| Latitude | DECIMAL(10,7) | Geographic latitude |
-| Longitude | DECIMAL(10,7) | Geographic longitude |
-| Timestamp | DATETIME | Date and time of GPS recording |
+| GPSRecordID | BIGINT | Auto-increment primary key |
+| DeviceID | VARCHAR(100) | Unique device identifier |
+| Latitude | DECIMAL(10,7) | GPS latitude |
+| Longitude | DECIMAL(10,7) | GPS longitude |
+| Timestamp | DATETIME | GPS recording date and time |
 
-### 4.1 Table Design Considerations
+The table structure was verified using:
 
-- `GPSRecordID` provides a unique identifier for every GPS record.
-- `DeviceID` identifies the device generating GPS data.
-- `DECIMAL(10,7)` provides precision for latitude and longitude values.
-- `DATETIME` stores the GPS recording timestamp.
-- `GPSRecordID` is defined as the primary key with `AUTO_INCREMENT`.
-- Appropriate constraints are used to maintain data integrity and coordinate validity.
+```sql
+DESCRIBE gps_data;
+```
 
-## 5. SQL Data Validation
+## 4. CSV Data Import
 
-Developed SQL queries to examine the quality, consistency, and distribution of GPS records.
+Imported the GPS dataset into the `gps_data` table using MySQL Workbench.
 
-The validation checks include:
+The imported dataset contains:
 
-1. Viewing GPS records.
-2. Counting total GPS records.
-3. Identifying missing values.
-4. Checking latitude and longitude ranges.
-5. Identifying duplicate GPS records.
-6. Counting unique `DeviceID` values.
-7. Identifying records with zero coordinates.
-8. Detecting future timestamps.
-9. Calculating device-wise GPS record counts.
-10. Identifying devices with multiple GPS records.
-11. Calculating geographical coverage using minimum and maximum coordinates.
+| Metric | Value |
+|---|---:|
+| Total GPS Records | 5,000 |
+| Unique Devices | 50 |
+| Number of Columns | 5 |
 
-### 5.1 Data Quality Validation Criteria
+Sample GPS records were retrieved successfully using SQL SELECT queries.
 
-| Validation Area | Expected Check |
-|---|---|
-| Record Completeness | Identify NULL values in important GPS columns |
-| Coordinate Validity | Latitude between -90 and 90; longitude between -180 and 180 |
-| Record Uniqueness | Identify duplicate GPS records |
-| Device Identification | Count unique GPS devices |
-| Timestamp Consistency | Identify future-dated GPS records |
-| Coordinate Accuracy | Identify records containing zero coordinates |
-| Data Distribution | Examine device-wise record counts and geographical coverage |
+## 5. Data Validation and Import Verification
 
-These checks help identify incomplete, inconsistent, duplicate, and potentially invalid GPS records before further mobility analysis.
+Developed SQL queries to examine the imported GPS dataset.
 
-## 6. GPS Mobility and Movement Analysis
+The validation queries cover:
 
-Developed an additional SQL module named `device_movement_analysis.sql` to analyse the geographical movement patterns of GPS devices.
+- Total GPS record count
+- Unique device identification
+- Missing values
+- Invalid latitude and longitude values
+- Zero coordinates
+- Future timestamps
+- Duplicate GPS observations
+- Geographical coordinate ranges
+- First and last recording timestamps
 
-### 6.1 Previous Location Identification
+## 6. Device Activity Analysis
 
-- Used the SQL `LAG()` window function to retrieve the previous GPS coordinates of each device.
-- Ordered GPS records by timestamp to examine consecutive location updates.
-- Compared previous and current GPS positions for individual devices.
-
-### 6.2 Distance Calculation Using the Haversine Formula
-
-- Implemented the Haversine formula to calculate the approximate geographical distance between two consecutive GPS coordinates.
-- Calculated distances in kilometres.
-- Used Earth's approximate mean radius of 6,371 kilometres.
-
-### 6.3 Estimated Speed Calculation
-
-- Calculated the time difference between consecutive GPS records.
-- Estimated movement speed using geographical distance and elapsed time.
-- Expressed estimated speed in kilometres per hour.
-- Handled zero or negative time intervals to avoid invalid speed calculations.
-
-### 6.4 Device-wise Distance Analysis
-
-- Calculated estimated total movement distance for individual devices.
-- Aggregated consecutive GPS movement distances.
-- Arranged devices according to their estimated total movement distance.
-
-These operations extend the database module from basic GPS data validation to geographical movement and mobility analysis.
-
-**Note:** Calculated distances and speeds are estimates based on consecutive GPS observations. They do not represent actual road distances or independently verified physical speeds.
-
-## 7. Temporal GPS Activity Analysis
-
-Prepared additional SQL queries to examine the time-based behaviour of GPS devices.
+Developed SQL queries to analyse GPS activity across individual devices.
 
 The analysis includes:
 
-1. Identifying the first and last GPS recording timestamps for each device.
-2. Calculating time intervals between consecutive GPS records.
-3. Identifying GPS recording gaps exceeding 30 minutes.
-4. Analysing GPS recording frequency by hour.
-5. Generating daily GPS activity summaries.
-6. Calculating the number of active devices and GPS records for each day.
+- GPS records per device
+- Top 10 most active devices
+- Devices with more than 100 GPS records
+- Average, maximum and minimum device activity
+- First and last recorded activity
+- Device activity classification
 
-These queries help understand GPS recording patterns, recording frequency, and device activity over time.
+SQL aggregation functions, GROUP BY, HAVING, ORDER BY and CASE statements were used.
 
-## 8. Analytical Methodology
+## 7. Temporal Analysis
 
-The GeoPulse database analysis follows a structured sequence to prepare GPS records for mobility analysis.
+Developed SQL queries to examine GPS activity over time.
 
-### 8.1 Data Preparation
+The analysis includes:
 
-GPS records are stored in the `gps_data` table with device identifiers, geographical coordinates, and recording timestamps.
+- Daily GPS record counts
+- Active devices per day
+- Hourly GPS activity
+- Daily device activity summaries
+- Time differences between consecutive GPS records
+- Identification of recording gaps greater than 30 minutes
 
-### 8.2 Data Quality Assessment
+SQL date functions, TIMESTAMPDIFF and LAG window functions were used.
 
-SQL validation queries examine missing values, invalid coordinate ranges, duplicate records, zero coordinates, and timestamp consistency.
+## 8. Spatial Coverage Analysis
 
-### 8.3 Device-wise Record Ordering
+Developed SQL queries to examine the geographical distribution of GPS records.
 
-GPS observations are grouped by `DeviceID` and arranged chronologically to identify consecutive location records for each device.
+The analysis includes:
 
-### 8.4 Movement Estimation
+- Overall geographical coverage
+- Latitude and longitude ranges
+- Geographical grid-cell division
+- Top 10 GPS-dense geographical areas
+- Device-wise geographical coverage
+- Number of devices in each geographical cell
+- Daily GPS density by geographical area
+- Location density percentage
+- Geographical hotspot identification
+- Device-level GPS record density
 
-The Haversine formula estimates the geographical distance between consecutive GPS observations. The elapsed time between observations is used to estimate movement speed.
+Geographical grid cells were created using latitude and longitude coordinates.
 
-### 8.5 Activity Pattern Analysis
+## 9. GPS Anomaly Detection
 
-Device-wise and time-based SQL queries help examine recording frequency, daily activity, and gaps between GPS observations.
+Developed SQL queries to identify unusual GPS movement patterns.
 
-This methodology establishes a consistent process for analysing simulated GPS records using SQL.
+The analysis includes:
 
-## 9. Project Files
+- Detection of unusually large location jumps
+- Estimation of geographical distance between consecutive GPS points
+- Detection of unusually high estimated GPS speeds
+- Identification of suspicious movement records per device
 
-| File Name | Purpose |
+The Haversine formula was implemented using SQL mathematical and trigonometric functions to estimate distances between GPS coordinates.
+
+## 10. Retail Mobility Analysis
+
+Developed SQL queries to derive mobility-related insights for retail analytics.
+
+The analysis includes:
+
+- Identification of locations with high GPS activity
+- Potential retail hotspot identification
+- Daily geographical traffic analysis
+- Peak GPS activity hours
+- Weekday and weekend activity comparison
+- Identification of devices visiting multiple geographical areas
+- Estimated distance travelled by individual devices
+- Retail opportunity classification based on geographical device activity
+
+The analysis uses GPS record density, distinct device counts, geographical grid cells and movement calculations.
+
+## 11. SQL Concepts and Functions Used
+
+The project uses the following MySQL concepts:
+
+- Database and table creation
+- Primary keys and AUTO_INCREMENT
+- Data types
+- SELECT, WHERE and ORDER BY
+- GROUP BY and HAVING
+- Aggregate functions
+- Subqueries
+- Common Table Expressions (CTEs)
+- CASE statements
+- Window functions
+- LAG()
+- Date and time functions
+- Mathematical and trigonometric functions
+- Haversine distance calculation
+
+## 12. Project SQL Files
+
+The following SQL scripts were developed for GeoPulse:
+
+| SQL File | Purpose |
 |---|---|
-| `sql/create_database.sql` | Database creation script |
-| `sql/create_gps_table.sql` | GPS table creation script |
-| `sql/validation_queries.sql` | SQL data validation and temporal analysis queries |
-| `sql/device_movement_analysis.sql` | GPS distance and movement analysis |
-| `documentation/database_setup_report.md` | Database setup and technical documentation |
-| `README.md` | Project overview and repository guide |
-| `gps_data.csv` | Simulated GPS dataset |
-
-## 10. Current Progress
-
-### Completed Development Activities
-
-- [x] Prepared database creation SQL script.
-- [x] Designed the GPS table structure.
-- [x] Defined the primary key and appropriate data types.
-- [x] Prepared SQL data validation queries.
-- [x] Added coordinate validation criteria.
-- [x] Developed device-wise GPS activity queries.
-- [x] Prepared daily GPS recording analysis.
-- [x] Prepared temporal recording interval analysis.
-- [x] Developed GPS movement distance calculations using the Haversine formula.
-- [x] Added estimated device speed calculations.
-- [x] Prepared device-wise total distance analysis.
-- [x] Documented the analytical methodology and calculation assumptions.
-- [x] Updated database technical documentation.
-- [x] Organized project files and maintained GitHub version control.
-
-## 11. Dependencies and Coordination
-
-- **Aswin:** Coordination regarding the final GPS table structure.
-- **Prasuna:** Simulated GPS CSV dataset generation.
-
-## 12. GitHub Details
-
-- **Assigned Branch:** `srivaishnavi-sql-analytics`
-- **Repository:** GeoPulse – Hyper-Local Retail Mobility Analytics
-- **Platform:** GitHub
-
-Project SQL scripts, documentation, and development updates are maintained in the assigned GitHub branch. Changes are committed and pushed regularly without making direct commits to the `main` branch.
+| `create_database.sql` | Database creation |
+| `create_gps_table.sql` | GPS table creation |
+| `validation_queries.sql` | GPS data validation |
+| `gps_import_verification.sql` | CSV import verification |
+| `device_activity_analysis.sql` | Device activity analysis |
+| `temporal_analysis.sql` | Time-based analysis |
+| `gps_spatial_coverage_analysis.sql` | Geographical coverage analysis |
+| `gps_anomaly_detection.sql` | GPS anomaly detection |
+| `retail_mobility_analysis.sql` | Retail mobility analysis |
 
 ## 13. Conclusion
 
-The GeoPulse database development covers MySQL database design, GPS table structure preparation, SQL data validation, temporal activity analysis, and geographical movement calculations.
+The GeoPulse project database was created using MySQL Workbench, and the GPS dataset was imported into the `gps_data` table.
 
-The implementation extends beyond basic database management by incorporating GPS distance estimation, device-wise movement analysis, estimated speed calculations, and time-based activity analysis.
+SQL scripts were developed for data validation, device activity analysis, temporal analysis, spatial coverage analysis, GPS anomaly detection and retail mobility analysis.
 
-The developed SQL modules establish a foundation for analysing simulated GPS mobility patterns and supporting further geographical and mobility analytics within the GeoPulse project.
+The project demonstrates the use of MySQL for managing GPS mobility data and deriving geographical and time-based analytical insights for hyper-local retail applications.

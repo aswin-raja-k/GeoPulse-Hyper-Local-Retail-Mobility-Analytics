@@ -8,7 +8,7 @@ FROM gps_data
 GROUP BY DeviceID
 ORDER BY total_records DESC;
 
--- 2. Devices with the highest GPS activity
+-- 2. Top 10 most active devices
 SELECT
     DeviceID,
     COUNT(*) AS gps_record_count
@@ -26,11 +26,11 @@ GROUP BY DeviceID
 HAVING COUNT(*) > 100
 ORDER BY gps_record_count DESC;
 
--- 4. Device activity summary
+-- 4. Overall device activity summary
 SELECT
-    COUNT(*) AS total_records,
-    COUNT(DISTINCT DeviceID) AS total_devices,
-    AVG(device_records) AS average_records_per_device,
+    SUM(device_records) AS total_records,
+    COUNT(*) AS total_devices,
+    ROUND(AVG(device_records), 2) AS average_records_per_device,
     MAX(device_records) AS maximum_records_per_device,
     MIN(device_records) AS minimum_records_per_device
 FROM (
@@ -41,7 +41,7 @@ FROM (
     GROUP BY DeviceID
 ) AS device_summary;
 
--- 5. Devices and their first/last recorded activity
+-- 5. First and last activity per device
 SELECT
     DeviceID,
     MIN(`Timestamp`) AS first_activity,

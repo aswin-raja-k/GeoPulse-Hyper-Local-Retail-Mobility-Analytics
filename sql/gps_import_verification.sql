@@ -56,3 +56,12 @@ SELECT
     MIN(Longitude) AS minimum_longitude,
     MAX(Longitude) AS maximum_longitude
 FROM gps_data;
+
+-- 10. Verify imported GPS data
+
+SELECT
+    COUNT(*) AS total_records,
+    COUNT(DISTINCT DeviceID) AS unique_devices,
+    MIN(`Timestamp`) AS first_timestamp,
+    MAX(`Timestamp`) AS last_timestamp
+FROM gps_data;
