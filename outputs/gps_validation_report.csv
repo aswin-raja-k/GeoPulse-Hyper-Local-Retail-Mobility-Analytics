@@ -1,0 +1,13 @@
+Metric,Value
+Total records,5000
+Expected records,5000
+Unique devices,250
+Expected devices,250
+Missing values,0
+Duplicate rows,0
+Duplicate device-time pairs,0
+Invalid coordinates,0
+Outside Madhapur boundary,0
+Invalid timestamps,0
+Devices with unexpected record counts,0
+Overall validation,PASSED
