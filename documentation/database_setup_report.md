@@ -1,54 +1,331 @@
-# GeoPulse – SQL Analysis Methodology and Database Implementation
 
-## 1. Overview
+# GeoPulse – Hyper-Local Retail Mobility Analytics
 
-GeoPulse – Hyper-Local Retail Mobility Analytics is a database-driven project that uses GPS mobility records to examine geographical activity, device behaviour, and potential retail hotspots.
+GeoPulse is a data analytics project designed to explore GPS-based mobility patterns and geographical activity for hyper-local retail insights. It combines SQL-based data processing, mobility analysis, and interactive visualizations to understand where and when device activity is recorded.
 
-This document describes the SQL implementation approach, database operations, analytical methods, and data validation techniques used in the GeoPulse project.
+The project focuses on transforming raw GPS observations into structured information that can help explore geographical hotspots, device activity, temporal trends, and potential retail opportunities.
 
-**Database:** MySQL  
-**Database Name:** `geopulse`  
-**Primary Table:** `gps_data`  
-**Dataset:** `GeoPulse_Madhapur_5000.csv`  
-**Dataset Size:** 5,000 GPS records  
-**Unique Devices:** 50  
-**Working Branch:** `srivaishnavi-sql-analytics`
+---
 
-## 2. Database Structure
+## Project Overview
 
-The project uses a relational database structure to organise GPS mobility records.
+| Attribute | Details |
+|---|---|
+| Project Name | GeoPulse – Hyper-Local Retail Mobility Analytics |
+| Domain | Data Analytics / Geospatial Analytics |
+| Database | MySQL |
+| Database Name | `geopulse` |
+| Main Table | `gps_data` |
+| Dataset | `GeoPulse_Madhapur_5000.csv` |
+| Dataset Size | 5,000 GPS records |
+| Unique Devices | 50 |
+| Primary Tools | MySQL, MySQL Workbench, SQL, Git, GitHub |
 
-### Primary Table: gps_data
+## Project Objectives
 
-| Column | Data Type | Purpose |
+- Organise GPS mobility data in a structured MySQL database.
+- Validate GPS records and identify potential data-quality issues.
+- Analyse device-level activity and recording patterns.
+- Explore daily and hourly mobility trends.
+- Examine geographical distribution and potential high-density areas.
+- Identify unusual GPS movements for further investigation.
+- Present analytical outputs through interactive visualizations.
+- Explore how mobility patterns can support hyper-local retail planning.
+
+---
+
+## Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| MySQL | Database creation, storage, and querying |
+| MySQL Workbench | Database management and SQL execution |
+| SQL | Data validation and mobility analysis |
+| Git | Version control |
+| GitHub | Source code and project collaboration |
+| Dashboard / Visualizations | Presenting analytical insights |
+
+---
+
+## Dataset Description
+
+The project uses a GPS mobility dataset named:
+
+`GeoPulse_Madhapur_5000.csv`
+
+The dataset contains 5,000 GPS records representing activity from 50 unique devices.
+
+### Dataset Attributes
+
+| Column | Description |
+|---|---|
+| GPSRecordID | Unique identifier for each GPS record |
+| DeviceID | Identifier associated with a device |
+| Latitude | Geographic latitude coordinate |
+| Longitude | Geographic longitude coordinate |
+| Timestamp | Date and time of the GPS observation |
+
+### Dataset Purpose
+
+The GPS records are used to study:
+
+- Device activity and frequency.
+- Location distribution.
+- Time-based recording patterns.
+- Geographical density.
+- Movement between recorded coordinates.
+
+---
+
+## Database Design
+
+The project uses a MySQL database named `geopulse`.
+
+### Database Creation
+
+```sql
+CREATE DATABASE IF NOT EXISTS geopulse;
+USE geopulse;
+```
+
+### Main Table: `gps_data`
+
+| Column | Data Type | Description |
 |---|---|---|
-| GPSRecordID | BIGINT | Unique record identifier |
-| DeviceID | VARCHAR(100) | Identifies the GPS device |
-| Latitude | DECIMAL(10,7) | Stores latitude coordinates |
-| Longitude | DECIMAL(10,7) | Stores longitude coordinates |
-| Timestamp | DATETIME | Stores GPS recording time |
+| GPSRecordID | BIGINT AUTO_INCREMENT | Primary key |
+| DeviceID | VARCHAR(100) | Device identifier |
+| Latitude | DECIMAL(10,7) | Latitude coordinate |
+| Longitude | DECIMAL(10,7) | Longitude coordinate |
+| Timestamp | DATETIME | GPS observation timestamp |
 
-The `GPSRecordID` column provides a unique identifier for each imported record.
+The table structure can be verified using:
 
-The `DeviceID` column supports device-level grouping, while geographical coordinates and timestamps provide the information required for mobility analysis.
+```sql
+DESCRIBE gps_data;
+```
 
-## 3. Data Import Workflow
+---
 
-The GPS dataset is stored in CSV format and imported into MySQL Workbench.
+## Data Processing and Analysis
 
-### Import Process
+The SQL workflow is organised into multiple analytical stages.
 
-1. Prepare the GPS dataset.
-2. Establish the GeoPulse database.
-3. Create the `gps_data` table.
-4. Import CSV records into the table.
-5. Verify the imported data.
-6. Execute validation queries.
-7. Use validated records for analytical queries.
+### 1. Data Import and Verification
 
-### Import Verification
+- Importing the GPS CSV dataset into MySQL.
+- Checking total imported records.
+- Verifying distinct device identifiers.
+- Reviewing sample records and table structure.
 
-The following SQL operations help verify the imported records:
+### 2. Data Validation
+
+SQL validation checks cover:
+
+- Missing and NULL values.
+- Latitude and longitude range checks.
+- Zero-coordinate records.
+- Duplicate observations.
+- Future timestamps.
+- Earliest and latest recorded timestamps.
+
+These checks help assess the reliability and consistency of the dataset.
+
+### 3. Device Activity Analysis
+
+Device-level analysis helps understand how frequently GPS observations are recorded.
+
+Key analysis areas:
+
+- Total records per device.
+- Top devices based on record count.
+- Average, minimum, and maximum device activity.
+- First and last recorded timestamps.
+- Activity classification using conditional SQL expressions.
+
+### 4. Temporal Analysis
+
+Temporal analysis explores when GPS observations occur.
+
+Key analysis areas:
+
+- Daily GPS record counts.
+- Active devices per day.
+- Hourly activity distribution.
+- Time gaps between consecutive observations.
+- Recording gaps greater than 30 minutes.
+
+SQL functions such as `DATE()`, `HOUR()`, `TIMESTAMPDIFF()`, and window functions support these analyses.
+
+### 5. Spatial Coverage Analysis
+
+Spatial analysis uses latitude and longitude coordinates to understand geographical distribution.
+
+Key analysis areas:
+
+- Geographic coordinate ranges.
+- Grid-based location grouping.
+- GPS record density by grid cell.
+- Device distribution across geographical cells.
+- Potential high-density locations.
+
+### 6. GPS Movement and Anomaly Analysis
+
+Movement analysis compares consecutive GPS observations to explore possible movement patterns.
+
+Key analysis areas:
+
+- Distance between consecutive GPS coordinates.
+- Unusually large location jumps.
+- Estimated movement speed.
+- Potentially anomalous GPS observations.
+
+The Haversine formula can be used to estimate geographical distance between coordinates.
+
+### 7. Retail Mobility Insights
+
+The combined analysis of device, time, and location information helps explore:
+
+- Potential geographical hotspots.
+- Areas with higher recorded GPS activity.
+- Daily and hourly activity patterns.
+- Weekday and weekend activity differences.
+- Device movement across geographical areas.
+- Potential locations for further retail investigation.
+
+---
+
+## Dashboard and Visualization
+
+The dashboard provides a visual presentation of the project's analytical outputs.
+
+It helps communicate mobility-related information through visual summaries and interactive representations.
+
+The visualization layer supports exploration of:
+
+- GPS activity distribution.
+- Device-level activity.
+- Temporal patterns.
+- Geographical coverage.
+- Potential mobility hotspots.
+
+The dashboard complements the SQL analysis by making the resulting information easier to interpret.
+
+---
+
+## SQL Concepts Applied
+
+The project uses several MySQL concepts and functions:
+
+- Database and table creation.
+- Primary keys and AUTO_INCREMENT.
+- SELECT, WHERE, ORDER BY.
+- GROUP BY and HAVING.
+- Aggregate functions: COUNT(), MIN(), MAX(), AVG().
+- CASE statements.
+- Subqueries and Common Table Expressions.
+- Window functions such as LAG().
+- Date and time functions.
+- Mathematical and trigonometric functions.
+- Haversine distance calculation.
+
+---
+
+## Project Workflow
+
+```text
+GPS Dataset (CSV)
+       |
+       v
+MySQL Database Setup
+       |
+       v
+GPS Table Creation
+       |
+       v
+Data Import
+       |
+       v
+Data Validation
+       |
+       v
+SQL Analysis
+       |
+       +----------------------+
+       |          |           |
+       v          v           v
+   Device      Temporal     Spatial
+   Analysis    Analysis     Analysis
+       |          |           |
+       +----------+-----------+
+                  |
+                  v
+          Mobility Insights
+                  |
+                  v
+       Dashboard / Visualizations
+```
+
+---
+
+## Repository Structure
+
+The repository contains database scripts and project documentation.
+
+```text
+GeoPulse-Hyper-Local-Retail-Mobility-Analytics/
+│
+├── documentation/
+│   ├── database_setup_report.md
+│   └── sql_analysis_methodology.md
+│
+├── create_database.sql
+├── create_gps_table.sql
+├── validation_queries.sql
+├── gps_import_verification.sql
+├── device_activity_analysis.sql
+├── temporal_analysis.sql
+├── retail_mobility_analysis.sql
+│
+├── GeoPulse_Madhapur_5000.csv
+└── README.md
+```
+
+Additional spatial-analysis and anomaly-detection scripts may be included depending on the current repository version.
+
+---
+
+## How to Run the Database Component
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/aswin-raja-k/GeoPulse-Hyper-Local-Retail-Mobility-Analytics.git
+```
+
+### Step 2: Open MySQL Workbench
+
+Connect to your MySQL server.
+
+### Step 3: Create the Database
+
+Execute:
+
+```sql
+CREATE DATABASE IF NOT EXISTS geopulse;
+USE geopulse;
+```
+
+### Step 4: Create the GPS Table
+
+Execute the `create_gps_table.sql` script.
+
+### Step 5: Import the Dataset
+
+Import `GeoPulse_Madhapur_5000.csv` into the `gps_data` table using MySQL Workbench.
+
+Ensure that the CSV columns are mapped correctly to the table structure.
+
+### Step 6: Verify the Imported Data
 
 ```sql
 SELECT COUNT(*) AS total_records
@@ -62,344 +339,57 @@ FROM gps_data
 LIMIT 10;
 ```
 
-These queries provide an initial overview of the imported dataset.
-
-## 4. Data Quality Assessment
-
-Data quality assessment is performed before using GPS records for analytical purposes.
-
-### 4.1 Missing Value Identification
-
-Checks for missing device identifiers, coordinates, and timestamps.
-
-```sql
-SELECT COUNT(*) AS missing_records
-FROM gps_data
-WHERE DeviceID IS NULL
-   OR Latitude IS NULL
-   OR Longitude IS NULL
-   OR Timestamp IS NULL;
-```
-
-### 4.2 Coordinate Range Validation
-
-Geographical coordinates are checked against valid latitude and longitude ranges.
-
-```sql
-SELECT *
-FROM gps_data
-WHERE Latitude NOT BETWEEN -90 AND 90
-   OR Longitude NOT BETWEEN -180 AND 180;
-```
-
-### 4.3 Duplicate Record Identification
-
-Examines repeated observations using device identifiers, coordinates, and timestamps.
-
-```sql
-SELECT
-    DeviceID,
-    Latitude,
-    Longitude,
-    Timestamp,
-    COUNT(*) AS duplicate_count
-FROM gps_data
-GROUP BY
-    DeviceID,
-    Latitude,
-    Longitude,
-    Timestamp
-HAVING COUNT(*) > 1;
-```
-
-### 4.4 Timestamp Validation
-
-Examines GPS records containing future timestamps.
-
-```sql
-SELECT *
-FROM gps_data
-WHERE Timestamp > CURRENT_TIMESTAMP;
-```
-
-These validation queries help identify records that may require additional examination.
-
-## 5. Device-Level Analytical Methodology
-
-Device activity analysis examines the distribution of GPS records across individual devices.
-
-### Total Records Per Device
-
-```sql
-SELECT
-    DeviceID,
-    COUNT(*) AS total_records
-FROM gps_data
-GROUP BY DeviceID
-ORDER BY total_records DESC;
-```
-
-### Top 10 Active Devices
-
-```sql
-SELECT
-    DeviceID,
-    COUNT(*) AS total_records
-FROM gps_data
-GROUP BY DeviceID
-ORDER BY total_records DESC
-LIMIT 10;
-```
-
-### Device Activity Classification
-
-```sql
-SELECT
-    DeviceID,
-    COUNT(*) AS total_records,
-    CASE
-        WHEN COUNT(*) >= 100 THEN 'High Activity'
-        WHEN COUNT(*) >= 50 THEN 'Medium Activity'
-        ELSE 'Low Activity'
-    END AS activity_level
-FROM gps_data
-GROUP BY DeviceID;
-```
-
-These queries demonstrate how SQL aggregation and conditional expressions can be used to classify device recording activity.
-
-## 6. Temporal Analysis Methodology
-
-Temporal analysis examines GPS activity across different time intervals.
-
-### Daily Activity
-
-```sql
-SELECT
-    DATE(Timestamp) AS activity_date,
-    COUNT(*) AS total_records
-FROM gps_data
-GROUP BY DATE(Timestamp)
-ORDER BY activity_date;
-```
-
-### Hourly Activity
-
-```sql
-SELECT
-    HOUR(Timestamp) AS activity_hour,
-    COUNT(*) AS total_records
-FROM gps_data
-GROUP BY HOUR(Timestamp)
-ORDER BY activity_hour;
-```
-
-### Recording Gap Analysis
-
-The `LAG()` window function can be used to compare consecutive GPS timestamps belonging to the same device.
-
-```sql
-WITH device_records AS (
-    SELECT
-        DeviceID,
-        Timestamp,
-        LAG(Timestamp) OVER (
-            PARTITION BY DeviceID
-            ORDER BY Timestamp
-        ) AS previous_timestamp
-    FROM gps_data
-)
-SELECT
-    DeviceID,
-    previous_timestamp,
-    Timestamp,
-    TIMESTAMPDIFF(
-        MINUTE,
-        previous_timestamp,
-        Timestamp
-    ) AS gap_minutes
-FROM device_records
-WHERE previous_timestamp IS NOT NULL
-  AND TIMESTAMPDIFF(
-        MINUTE,
-        previous_timestamp,
-        Timestamp
-      ) > 30;
-```
-
-This method helps identify recording intervals that exceed 30 minutes.
-
-## 7. Geographical Analysis Methodology
-
-Geographical analysis uses latitude and longitude values to examine GPS record distribution.
-
-### Coordinate Range Analysis
-
-```sql
-SELECT
-    MIN(Latitude) AS minimum_latitude,
-    MAX(Latitude) AS maximum_latitude,
-    MIN(Longitude) AS minimum_longitude,
-    MAX(Longitude) AS maximum_longitude
-FROM gps_data;
-```
-
-### Grid-Based Location Grouping
-
-Geographical coordinates can be grouped into approximate grid cells.
-
-```sql
-SELECT
-    FLOOR(Latitude * 100) / 100 AS latitude_grid,
-    FLOOR(Longitude * 100) / 100 AS longitude_grid,
-    COUNT(*) AS gps_records,
-    COUNT(DISTINCT DeviceID) AS unique_devices
-FROM gps_data
-GROUP BY
-    latitude_grid,
-    longitude_grid
-ORDER BY gps_records DESC;
-```
-
-Grid-based grouping helps identify geographical areas with relatively high GPS record concentrations.
-
-## 8. GPS Movement and Anomaly Analysis
-
-GPS movement analysis examines changes in geographical positions over time.
-
-The analytical approach includes:
-
-- Ordering GPS records by device and timestamp.
-- Comparing consecutive geographical coordinates.
-- Calculating approximate distance between locations.
-- Estimating movement speed using elapsed time.
-- Identifying unusually large location changes.
-
-The Haversine formula can be used to estimate the distance between two geographical coordinates.
-
-**Movement Speed = Distance / Elapsed Time**
-
-Unusual values should be investigated rather than automatically treated as invalid GPS records.
-
-## 9. Retail Mobility Insights
-
-The project explores how GPS activity can provide information useful for hyper-local retail planning.
-
-The analysis considers:
-
-- Geographical concentration of GPS records.
-- Number of distinct devices within geographical cells.
-- Daily and hourly recording patterns.
-- Device activity across different locations.
-- Potential high-activity geographical areas.
-
-These indicators can support preliminary retail hotspot exploration.
-
-GPS record counts and device presence should not be interpreted directly as verified customer footfall or purchasing behaviour.
-
-## 10. SQL Development Techniques
-
-The following SQL techniques support the GeoPulse analytical workflow.
-
-| Technique | Application |
-|---|---|
-| Filtering | Selecting relevant GPS records |
-| Aggregation | Summarising GPS activity |
-| Grouping | Analysing device and location categories |
-| Conditional Logic | Classifying activity levels |
-| Subqueries | Performing multi-stage analysis |
-| CTEs | Structuring complex analytical queries |
-| Window Functions | Comparing sequential observations |
-| Date Functions | Extracting time-based information |
-| Mathematical Functions | Supporting geographical calculations |
-
-## 11. Project File Organisation
-
-The database-related project files are organised into SQL scripts and technical documentation.
-
-```text
-GeoPulse-Hyper-Local-Retail-Mobility-Analytics/
-│
-├── documentation/
-│   ├── database_setup_report.md
-│   └── sql_analysis_methodology.md
-│
-├── sql/
-│   ├── create_database.sql
-│   ├── create_gps_table.sql
-│   ├── validation_queries.sql
-│   ├── gps_import_verification.sql
-│   ├── device_activity_analysis.sql
-│   ├── temporal_analysis.sql
-│   ├── gps_spatial_coverage_analysis.sql
-│   └── gps_anomaly_detection.sql
-│
-└── GeoPulse_Madhapur_5000.csv
-```
-
-This structure represents the intended organisation of the database scripts and documentation. Individual files should be included only when present in the repository.
-
-## 12. Development Contributions
-
-The database development work progressed through four weekly stages.
-
-### Week 1 – Database Foundation
-- MySQL database creation.
-- GPS table design.
-- Data type selection.
-- Database verification.
-- Initial technical documentation.
-
-### Week 2 – Data Validation
-- GPS data import verification.
-- SQL validation queries.
-- Device-level analysis development.
-- Initial temporal analysis.
-
-### Week 3 – Analytical Query Development
-- Device activity analysis.
-- Daily and hourly GPS activity analysis.
-- Time-gap identification.
-- SQL query refinement.
-- Documentation updates.
-
-### Week 4 – Geographical and Mobility Analysis
-- Geographical coordinate analysis.
-- Grid-based location grouping.
-- Potential hotspot exploration.
-- Retail mobility analysis.
-- Technical documentation improvements.
-
-## 13. Technical Challenges and Considerations
-
-Some important considerations during database development include:
-
-- Maintaining consistency between CSV columns and database table definitions.
-- Handling missing and repeated GPS observations.
-- Validating geographical coordinate ranges.
-- Ordering records correctly for sequential movement analysis.
-- Calculating time differences between GPS observations.
-- Interpreting location density without assuming actual customer traffic.
-- Keeping SQL scripts organised and reusable.
-
-## 14. Future Enhancements
-
-Potential improvements to the project include:
-
-- Interactive GPS location maps.
-- Power BI dashboards for mobility insights.
-- Advanced geographical clustering.
-- Automated data validation workflows.
-- Improved movement visualisation.
-- More detailed retail hotspot analysis.
-- Integration of additional GPS datasets.
-
-## 15. Conclusion
-
-GeoPulse demonstrates the use of relational database development and SQL analytical techniques for GPS mobility analysis.
-
-The database implementation covers structured data storage, CSV import verification, data quality assessment, device activity analysis, temporal analysis, geographical grouping, and movement pattern exploration.
-
-The project provides practical experience in MySQL, SQL query development, analytical problem-solving, technical documentation, and GitHub version control.
-
-The overall objective is to transform GPS mobility records into meaningful geographical and time-based information that can support hyper-local retail analytics.
+### Step 7: Execute the Analysis Scripts
+
+Run the relevant SQL scripts to perform data validation, device activity analysis, temporal analysis, geographical analysis, and retail mobility analysis.
+
+---
+
+## My Contributions
+
+My primary contribution to GeoPulse focused on database development and SQL-based analytics.
+
+- Created and configured the MySQL database.
+- Designed the GPS data table and its column structure.
+- Worked on GPS dataset importing and verification.
+- Developed SQL queries for data validation and quality checks.
+- Performed device-level activity analysis.
+- Developed temporal analysis queries to study GPS recording patterns.
+- Contributed to geographical distribution and mobility analysis.
+- Maintained SQL scripts and technical documentation.
+- Used Git and GitHub for version control and project updates.
+
+Through this work, I gained practical experience in database management, SQL querying, data validation, analytical thinking, and collaborative project development.
+
+---
+
+## Analytical Considerations
+
+GPS records represent recorded device observations, not confirmed customer visits or actual foot traffic.
+
+Therefore:
+
+- High GPS record density should be interpreted as recorded device activity.
+- Unusual movement patterns should be investigated rather than automatically treated as errors.
+- GPS sampling frequency and data quality can affect analytical results.
+- Retail opportunities identified through this analysis require additional business validation.
+
+---
+
+## Future Enhancements
+
+- Improve geographical visualization and hotspot exploration.
+- Add more advanced spatial analysis.
+- Introduce additional data-quality checks.
+- Improve movement analysis and anomaly detection.
+- Extend the dashboard with more interactive filters.
+- Integrate additional datasets for richer retail mobility insights.
+
+---
+
+## Conclusion
+
+GeoPulse demonstrates how GPS mobility data can be organised, validated, and analysed using MySQL and SQL.
+
+By combining database development, device activity analysis, temporal analysis, geographical exploration, and dashboard visualizations, the project provides a foundation for understanding recorded mobility patterns and exploring potential hyper-local retail insights.
+
